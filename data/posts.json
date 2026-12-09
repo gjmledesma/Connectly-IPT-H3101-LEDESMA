@@ -1,0 +1,67 @@
+[
+  {
+    "id": 1796813934724,
+    "author": "Mika Santos",
+    "username": "@mikas",
+    "content": "testing post",
+    "likes": 0,
+    "likedBy": [],
+    "comments": [
+      {
+        "id": 1796813939605,
+        "author": "Mika Santos",
+        "username": "@mikas",
+        "content": "hii"
+      }
+    ]
+  },
+  {
+    "id": 1,
+    "author": "Jamie Lee",
+    "username": "@jamie",
+    "content": "Just finished working on my web project. Finally! 🎉",
+    "image": "images/cat-rawr.png",
+    "likes": 4,
+    "likedBy": [
+      "@mikas"
+    ],
+    "comments": [
+      {
+        "id": 101,
+        "author": "Sam Rivera",
+        "username": "@samr",
+        "content": "Congrats! That feeling when it finally works. 😄"
+      },
+      {
+        "id": 1796813913782,
+        "author": "Mika Santos",
+        "username": "@mikas",
+        "content": "test"
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "author": "Sam Rivera",
+    "username": "@samr",
+    "content": "Has anyone taken Cloud Computing already? What should I expect from the course?",
+    "likes": 6,
+    "likedBy": [
+      "@mikas"
+    ],
+    "comments": [
+      {
+        "id": 102,
+        "author": "Jamie Lee",
+        "username": "@jamie",
+        "content": "I took it already! There are lots of hands-on activities, so keep up with the weekly work."
+      },
+      {
+        "id": 1796813925467,
+        "author": "Mika Santos",
+        "username": "@mikas",
+        "content": "comment2"
+      }
+    ]
+  }
+]
