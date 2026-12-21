@@ -1,19 +1,78 @@
 [
   {
-    "id": 1796813934724,
+    "id": 1797756499310,
     "author": "Mika Santos",
     "username": "@mikas",
-    "content": "testing post",
+    "content": "I'm here.",
+    "location": {
+      "label": "Cuenca, Batangas, Philippines",
+      "latitude": 13.9007178,
+      "longitude": 121.0500822
+    },
     "likes": 0,
     "likedBy": [],
     "comments": [
       {
-        "id": 1796813939605,
+        "id": 1797759392672,
         "author": "Mika Santos",
         "username": "@mikas",
-        "content": "hii"
+        "content": "Testing in comment section.",
+        "moderation": {
+          "decisionId": "658c218a-6be8-41ce-bea1-f9732092163a",
+          "action": "allow"
+        }
       }
-    ]
+    ],
+    "moderation": {
+      "decisionId": "c9bdbec3-dff0-4f8e-b131-7a604399d525",
+      "action": "allow"
+    }
+  },
+  {
+    "id": 1797698591677,
+    "author": "Mika Santos",
+    "username": "@mikas",
+    "content": "Give me 100 dollars now to get back 1000 dollars in a week from now! Totally legit!",
+    "location": null,
+    "likes": 0,
+    "likedBy": [],
+    "comments": [],
+    "moderation": {
+      "decisionId": "49667b98-d90c-4640-ba90-57060e458c73",
+      "action": "flag"
+    }
+  },
+  {
+    "id": 1797697973693,
+    "author": "Mika Santos",
+    "username": "@mikas",
+    "content": "Testing. No profanity words used in this sentence.",
+    "location": null,
+    "likes": 0,
+    "likedBy": [],
+    "comments": [],
+    "moderation": {
+      "decisionId": "0fc4747d-ccda-45ff-98ef-ab6a972c7446",
+      "action": "allow"
+    }
+  },
+  {
+    "id": 1797322776700,
+    "author": "Mika Santos",
+    "username": "@mikas",
+    "content": "Vacation 🛫",
+    "location": {
+      "label": "Cuenca, Batangas, Philippines",
+      "latitude": 13.9007178,
+      "longitude": 121.0500822
+    },
+    "likes": 0,
+    "likedBy": [],
+    "comments": [],
+    "moderation": {
+      "decisionId": "34d6f728-9f3d-4ea3-a17a-38a877e96831",
+      "action": "allow"
+    }
   },
   {
     "id": 1,
@@ -31,12 +90,6 @@
         "author": "Sam Rivera",
         "username": "@samr",
         "content": "Congrats! That feeling when it finally works. 😄"
-      },
-      {
-        "id": 1796813913782,
-        "author": "Mika Santos",
-        "username": "@mikas",
-        "content": "test"
       }
     ]
   },
@@ -55,12 +108,6 @@
         "author": "Jamie Lee",
         "username": "@jamie",
         "content": "I took it already! There are lots of hands-on activities, so keep up with the weekly work."
-      },
-      {
-        "id": 1796813925467,
-        "author": "Mika Santos",
-        "username": "@mikas",
-        "content": "comment2"
       }
     ]
   }

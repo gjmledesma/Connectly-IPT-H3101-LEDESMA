@@ -1,6 +1,9 @@
+require("dotenv").config();
+
 const express = require("express");
 const path = require("path");
 const fs = require("fs");
+const { moderate } = require("./moderation");
 
 const app = express();
 const PORT = 3000;
@@ -75,7 +78,14 @@ app.get("/api/users", (req, res) => {
   });
 });
 
-app.put("/api/users/:username", (req, res) => {
+app.put(
+  "/api/users/:username",
+  moderate((body) =>
+    [body.name, body.bio, body.location]
+      .filter((value) => typeof value === "string")
+      .join("\n")
+  ),
+  (req, res) => {
   const usersPath = path.join(__dirname, "data", "users.json");
   const username = req.params.username;
 
@@ -129,16 +139,42 @@ app.put("/api/users/:username", (req, res) => {
   });
 });
 
-app.post("/api/posts", (req, res) => {
+app.post(
+  "/api/posts",
+  moderate((body) => body.content),
+  (req, res) => {
   const postsPath = path.join(__dirname, "data", "posts.json");
   const usersPath = path.join(__dirname, "data", "users.json");
   const content = req.body.content?.trim();
+  const location = req.body.location ?? null;
 
   if (!content) {
     return res.status(400).json({
       message: "Post content is required."
     });
   }
+
+  if (
+  location !== null &&
+  (
+    typeof location !== "object" ||
+    Array.isArray(location) ||
+    typeof location.label !== "string" ||
+    !location.label.trim() ||
+    typeof location.latitude !== "number" ||
+    !Number.isFinite(location.latitude) ||
+    location.latitude < -90 ||
+    location.latitude > 90 ||
+    typeof location.longitude !== "number" ||
+    !Number.isFinite(location.longitude) ||
+    location.longitude < -180 ||
+    location.longitude > 180
+  )
+) {
+  return res.status(400).json({
+    message: "Invalid post location."
+  });
+}
 
   fs.readFile(usersPath, "utf8", (userError, userData) => {
     if (userError) {
@@ -173,9 +209,11 @@ app.post("/api/posts", (req, res) => {
         author: currentUser.name,
         username: currentUser.username,
         content: content,
+        location: location,
         likes: 0,
         likedBy: [],
-        comments: []
+        comments: [],
+        moderation: req.moderation
       };
 
       posts.unshift(newPost);
@@ -197,7 +235,6 @@ app.post("/api/posts", (req, res) => {
     });
   });
 });
-
 
 app.delete("/api/posts/:id", (req, res) => {
   const postsPath = path.join(__dirname, "data", "posts.json");
@@ -247,7 +284,10 @@ app.delete("/api/posts/:id", (req, res) => {
   });
 });
 
-app.put("/api/posts/:id", (req, res) => {
+app.put(
+  "/api/posts/:id",
+  moderate((body) => body.content),
+  (req, res) => {
   const postsPath = path.join(__dirname, "data", "posts.json");
   const postId = Number(req.params.id);
   const content = req.body.content?.trim();
@@ -281,6 +321,7 @@ app.put("/api/posts/:id", (req, res) => {
     }
 
     post.content = content;
+    post.moderation = req.moderation;
 
     fs.writeFile(
       postsPath,
@@ -354,7 +395,10 @@ app.post("/api/posts/:id/like", (req, res) => {
   });
 });
 
-app.post("/api/posts/:id/comments", (req, res) => {
+app.post(
+  "/api/posts/:id/comments",
+  moderate((body) => body.content),
+  (req, res) => {
   const postsPath = path.join(__dirname, "data", "posts.json");
   const usersPath = path.join(__dirname, "data", "users.json");
 
@@ -410,7 +454,8 @@ app.post("/api/posts/:id/comments", (req, res) => {
         id: Date.now(),
         author: currentUser.name,
         username: currentUser.username,
-        content: content
+        content: content,
+        moderation: req.moderation
       };
 
       post.comments.push(newComment);
@@ -431,6 +476,51 @@ app.post("/api/posts/:id/comments", (req, res) => {
       );
     });
   });
+});
+
+app.get("/api/locations/search", async (req, res) => {
+  const location = req.query.text;
+
+  if (typeof location !== "string" || !location.trim()) {
+    return res.status(400).json({
+      error: "Location text is required."
+    });
+  }
+
+  if (!process.env.GEOAPIFY_API_KEY) {
+    return res.status(503).json({ error: "Location service is not configured." });
+  }
+
+  try {
+    const url = new URL(
+      "https://api.geoapify.com/v1/geocode/search"
+    );
+
+    url.searchParams.set("text", location.trim());
+    url.searchParams.set(
+      "apiKey",
+      process.env.GEOAPIFY_API_KEY
+    );
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      return res.status(502).json({
+        error: "Geoapify request failed.",
+        providerStatus: response.status
+      });
+    }
+
+    const data = await response.json();
+
+    res.json(data);
+  } catch (error) {
+    console.error("Geoapify integration error:", error.message);
+
+    res.status(502).json({
+      error: "Unable to reach the location service."
+    });
+  }
 });
 
 app.listen(PORT, () => {

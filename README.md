@@ -1,4 +1,4 @@
-# Connectly v1.0.0 — IPT Base Project
+# Connectly v1.1.0 - IPT Project
 
 Connectly is a basic social media web application used as the common base project for Integrative Programming and Technologies (IPT).
 
@@ -17,6 +17,13 @@ Connectly currently supports:
 - editing the current user's profile
 - searching for people and posts through Discover
 - displaying locally stored images in posts
+
+## Added Features
+
+New features Connectly (v1.1.0) now support:
+
+- Attaching a specific location in a post using Geoapify Geocoding API.
+- Content moderation for posts, comments, and profile info using Vettly REST API.
 
 ## Technologies
 

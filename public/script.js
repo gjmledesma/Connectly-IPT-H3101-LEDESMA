@@ -2,6 +2,38 @@ const postList = document.querySelector("#post-list");
 const postContent = document.querySelector("#post-content");
 const createPostButton = document.querySelector("#create-post-button");
 
+const postLocationInput = document.querySelector("#post-location-input");
+const searchLocationButton = document.querySelector("#search-location-button");
+const locationSearchResults = document.querySelector("#location-search-results");
+
+let selectedLocation = null;
+
+function adaptGeoapifyLocation(feature) {
+  const properties = feature?.properties;
+
+  if (
+    !properties ||
+    typeof properties.formatted !== "string" ||
+    !properties.formatted.trim() ||
+    typeof properties.lat !== "number" ||
+    !Number.isFinite(properties.lat) ||
+    properties.lat < -90 ||
+    properties.lat > 90 ||
+    typeof properties.lon !== "number" ||
+    !Number.isFinite(properties.lon) ||
+    properties.lon < -180 ||
+    properties.lon > 180
+  ) {
+    throw new Error("Invalid geographic information.");
+  }
+
+  return {
+    label: properties.formatted.trim(),
+    latitude: properties.lat,
+    longitude: properties.lon
+  };
+}
+
 const sidebarAvatar = document.querySelector("#sidebar-avatar");
 const sidebarName = document.querySelector("#sidebar-name");
 const sidebarUsername = document.querySelector("#sidebar-username");
@@ -61,6 +93,14 @@ function displayPosts(posts) {
       </div>
 
       <p class="post-content">${post.content}</p>
+
+    ${
+      post.location?.label
+      ? `<p class="post-location-label">
+         📍 ${post.location.label}
+       </p>`
+    : ""
+    }
 
       ${
          post.image
@@ -164,8 +204,111 @@ async function loadPosts() {
   }
 }
 
-
 // CREATE OR UPDATE A POST
+
+postLocationInput.addEventListener("input", () => {
+  selectedLocation = null;
+  locationSearchResults.replaceChildren();
+});
+
+searchLocationButton.addEventListener("click", async () => {
+  const location = postLocationInput.value.trim();
+
+  selectedLocation = null;
+
+  if (!location) {
+    locationSearchResults.textContent = "Enter a place to search.";
+    return;
+  }
+
+  locationSearchResults.textContent = "Searching for locations...";
+
+  try {
+    const response = await fetch(
+      `/api/locations/search?text=${encodeURIComponent(location)}`
+    );
+
+    if (!response.ok) {
+      throw new Error("Location search failed.");
+    }
+
+    const data = await response.json();
+
+    locationSearchResults.replaceChildren();
+
+    if (!data.features || data.features.length === 0) {
+      locationSearchResults.textContent = "No matching locations found.";
+      return;
+    }
+
+    data.features.forEach((feature) => {
+  const result = document.createElement("button");
+
+  result.type = "button";
+  result.className = "location-result";
+
+  result.textContent =
+    feature.properties?.formatted || "Unnamed location";
+
+  result.addEventListener("click", () => {
+    try {
+      selectedLocation = adaptGeoapifyLocation(feature);
+    } catch (error) {
+      selectedLocation = null;
+      locationSearchResults.textContent =
+        "This location does not contain usable geographic information.";
+      return;
+    }
+
+    postLocationInput.value = selectedLocation.label;
+
+    locationSearchResults.replaceChildren();
+
+    const confirmation = document.createElement("p");
+    confirmation.textContent =
+      `Selected location: ${postLocationInput.value}`;
+
+    locationSearchResults.appendChild(confirmation);
+  });
+
+  locationSearchResults.appendChild(result);
+});
+  } catch (error) {
+    console.error(error);
+    locationSearchResults.textContent =
+      "Unable to search for locations right now.";
+  }
+});
+
+// SHOW FEEDBACK
+
+function showNotice(message) {
+  let notice = document.querySelector("#notice");
+
+  if (!notice) {
+    notice = document.createElement("div");
+    notice.id = "notice";
+    notice.setAttribute("role", "alert");
+    document.body.appendChild(notice);
+  }
+
+  notice.textContent = message;
+  notice.classList.add("visible");
+
+  clearTimeout(showNotice.timer);
+  showNotice.timer = setTimeout(() => {
+    notice.classList.remove("visible");
+  }, 5000);
+}
+
+async function readErrorMessage(response, fallback) {
+  try {
+    const data = await response.json();
+    return data.message || fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 createPostButton.addEventListener("click", async () => {
   const content = postContent.value.trim();
@@ -187,7 +330,12 @@ createPostButton.addEventListener("click", async () => {
       });
 
       if (!response.ok) {
-        throw new Error("Unable to update post.");
+        const message = await readErrorMessage(
+          response,
+          "Unable to update post."
+        );
+        showNotice(message);
+        throw new Error(message);
       }
 
       editingPostId = null;
@@ -199,22 +347,30 @@ createPostButton.addEventListener("click", async () => {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          content: content
+          content: content,
+          location: selectedLocation
         })
       });
 
       if (!response.ok) {
-        throw new Error("Unable to create post.");
+        const message = await readErrorMessage(
+          response,
+          "Unable to create post."
+        );
+        showNotice(message);
+        throw new Error(message);
       }
     }
 
     postContent.value = "";
+    selectedLocation = null;
+    postLocationInput.value = "";
+    locationSearchResults.replaceChildren();
     await loadPosts();
   } catch (error) {
     console.error(error);
   }
 });
-
 
 // EDIT OR DELETE A POST
 
@@ -255,7 +411,6 @@ postList.addEventListener("click", async (event) => {
     return;
   }
 
-
   // SHOW COMMENT FORM
 
   if (event.target.classList.contains("comment-post")) {
@@ -272,7 +427,6 @@ postList.addEventListener("click", async (event) => {
 
     return;
   }
-
 
   // ADD COMMENT
 
@@ -307,7 +461,12 @@ postList.addEventListener("click", async (event) => {
       );
 
       if (!response.ok) {
-        throw new Error("Unable to add comment.");
+        const message = await readErrorMessage(
+          response,
+          "Unable to add comment."
+        );
+        showNotice(message);
+        throw new Error(message);
       }
 
       await loadPosts();
@@ -317,7 +476,6 @@ postList.addEventListener("click", async (event) => {
 
     return;
   }
-
 
   // EDIT
 
@@ -351,7 +509,6 @@ postList.addEventListener("click", async (event) => {
     return;
   }
 
-
   // DELETE
 
   if (event.target.classList.contains("delete-post")) {
@@ -372,7 +529,6 @@ postList.addEventListener("click", async (event) => {
     }
   }
 });
-
 
 // INITIAL LOAD
 
@@ -589,7 +745,12 @@ profileForm.addEventListener("submit", async (event) => {
     });
 
     if (!response.ok) {
-      throw new Error("Unable to update profile.");
+      const message = await readErrorMessage(
+        response,
+        "Unable to update profile."
+      );
+      showNotice(message);
+      throw new Error(message);
     }
 
     profileForm.classList.remove("active");

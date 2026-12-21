@@ -13,7 +13,6 @@
   </header>
 
   <main class="app-layout">
-
     <aside class="sidebar">
       <div class="profile-summary">
         <div class="avatar" id="sidebar-avatar">MS</div>
@@ -39,19 +38,37 @@
             placeholder="What's happening?"
             rows="3"
         ></textarea>
+      
+      <div class="post-location">
+        <label for="post-location-input">
+        Add a location (optional)
+        </label>
+
+        <input
+        id="post-location-input"
+        type="text"
+        placeholder="Search for a place or address"
+        >
+
+        <button id="search-location-button" type="button">
+          Find Location
+        </button>
+
+        <div id="location-search-results"></div>
+      </div>
 
         <button id="create-post-button" type="button">Post</button>
       </div>
-
+  
       <h2 class="feed-title">Your Feed</h2>
 
       <div id="post-list">
         <!-- Posts will appear here -->
-      </div>
+    </div>
     </section>
 
     <section class="profile-view" id="profile-view">
-  <div class="profile-card">
+    <div class="profile-card">
     <div class="profile-avatar" id="profile-avatar">MS</div>
 
     <h1 id="profile-name">Mika Santos</h1>
@@ -87,7 +104,7 @@
     </section>
     
     <section class="discover-view" id="discover-view">
-  <div class="discover-card">
+    <div class="discover-card">
     <h1>Discover</h1>
     <p>Find people and posts across Connectly.</p>
 
@@ -99,8 +116,7 @@
 
     <div id="discover-results"></div>
   </div>
-</section>
-
+  </section>
   </main>
 
   <script src="script.js"></script>
