@@ -1,4 +1,4 @@
-# Connectly v1.1.0 - IPT Project
+# Connectly v1.1.1 - IPT Project
 
 Connectly is a basic social media web application used as the common base project for Integrative Programming and Technologies (IPT).
 
@@ -20,7 +20,7 @@ Connectly currently supports:
 
 ## Added Features
 
-New features Connectly (v1.1.0) now support:
+Starting v1.1.0, the new features Connectly now support are:
 
 - Attaching a specific location in a post using Geoapify Geocoding API.
 - Content moderation for posts, comments, and profile info using Vettly REST API.
@@ -35,18 +35,22 @@ Connectly uses:
 - Node.js
 - Express
 - JSON files for lightweight data persistence
+- External integrations for location and content moderation
 
 ## Running Connectly
 
 ### 1. Install dependencies
 
-From the Connectly project folder, run:
+From the Connectly project folder, run in your IDE's terminal:
 
 ```bash
 npm install
 ```
 
-### 2. Start the application
+### 2. Open the ```.env``` file found in the project folder
+- Read the comments inside the file for further instructions. This step is important for the two service integrations (location and content moderation) to work. 
+
+### 3. Start the application
 
 Run:
 
@@ -54,7 +58,7 @@ Run:
 npm start
 ```
 
-### 3. Open Connectly
+### 4. Open Connectly
 
 In your browser, go to:
 
@@ -74,9 +78,11 @@ Connectly/
 │   ├── index.html
 │   ├── script.js
 │   └── style.css
+├── .env
 ├── .gitignore
-├── package.json
+├── moderation.js
 ├── package-lock.json
+├── package.json
 ├── README.md
 └── server.js
 ```
